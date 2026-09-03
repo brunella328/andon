@@ -1,0 +1,17 @@
+{
+  "name": "sdlc",
+  "version": "0.1.0",
+  "description": "人與 AI 協作的產品開發流程：五階段治理（Research → Plan → Execute → Review → Done）＋ 工藝層 skills。批准閘門留給人，其餘由 AI 連續推進。從真實交付專案的實戰流程萃取。",
+  "author": {
+    "name": "Burton (Jack)"
+  },
+  "license": "MIT",
+  "keywords": [
+    "sdlc",
+    "riper5",
+    "workflow",
+    "scrum",
+    "governance"
+  ],
+  "skills": "./skills/"
+}
