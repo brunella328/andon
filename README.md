@@ -1,12 +1,19 @@
-# Agent SDLC
+# Andon（安燈）
 
-> **EN** — A human-in-the-loop SDLC for AI coding agents, packaged as a Claude Code plugin.
+> **EN** — *Andon*: the Toyota production-line lamp — anyone who spots a defect pulls the
+> cord and the whole line stops. This repo is that cord for AI-driven development: a
+> human-in-the-loop SDLC for AI coding agents, packaged as a Claude Code plugin.
 > Five-phase governance (Research → Plan → Execute → Review → Done) keeps approval gates
 > with the human, while craft-layer skills let the AI push work forward continuously between
 > gates. Extracted from a real delivery project; every rule traces back to an incident it
 > prevents. Docs are in Traditional Chinese — the flow itself is language-agnostic.
 
 人與 AI 協作的產品開發流程，打包成 Claude Code plugin。
+
+名字取自豐田生產線的**安燈（andon）**——任何人發現異常就拉繩，整條線停下來。
+這套流程的兩個核心動作都是它：實作偏離計畫時的 `DEVIATION DETECTED`（拉繩停線），
+以及「每道檢查都要證明自己抓得到」的反假綠燈原則（**燈要能變紅，綠燈才有意義**）。
+
 從一個真實交付專案（2026-05 至 2026-09，地端部署、非技術客戶）的實戰流程萃取——
 留下被驗證有效的部分，並把當時只寫在文件裡的教訓改成內建規則。
 
