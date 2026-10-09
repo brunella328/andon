@@ -44,12 +44,19 @@
 ## 安裝
 
 ```bash
-# 本機路徑直接裝
-claude plugin add /path/to/agent-sdlc
+# 先驗證（plugin.json 與 marketplace.json 都會檢查）
+claude plugin validate /path/to/andon
 
-# 或先驗證
-claude plugin validate /path/to/agent-sdlc
+# 本機 clone 直接當 marketplace 註冊，再安裝
+claude plugin marketplace add /path/to/andon
+claude plugin install sdlc@andon --scope user
+
+# 或直接從 GitHub 註冊
+claude plugin marketplace add brunella328/andon
+claude plugin install sdlc@andon --scope user
 ```
+
+裝完重啟 Claude Code，`/sdlc:*` 指令才會出現。
 
 裝完在目標專案裡跑：
 
