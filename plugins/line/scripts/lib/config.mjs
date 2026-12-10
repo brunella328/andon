@@ -44,6 +44,18 @@ export const FIELD_RULES = {
     }
     return problems
   },
+  spawn: (c) => {
+    const s = c.spawn
+    if (!s || typeof s !== 'object') return ['spawn（exclude、spec、rewrites）']
+    const problems = []
+    if (!Array.isArray(s.exclude) || !s.exclude.every(isText)) problems.push('spawn.exclude（不帶進產品 repo 的檔案清單，可以是空的）')
+    const spec = s.spec
+    if (!spec || !isText(spec.file) || !isText(spec.approvalPrefix) || !isText(spec.placeholder)) {
+      problems.push('spawn.spec（file、approvalPrefix、placeholder）')
+    }
+    if (s.rewrites !== undefined && !isText(s.rewrites)) problems.push('spawn.rewrites（改寫規則模組的路徑，可以不設）')
+    return problems
+  },
 }
 
 export function validateConfig(config, need, file) {
