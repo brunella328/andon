@@ -42,18 +42,17 @@ function replaceLine(file, content, prefix, replacement) {
   return lines.join('\n')
 }
 
-function sectionRange(content, heading) {
-  const start = content.indexOf(`\n${heading}\n`)
-  if (start === -1) return null
-  const bodyStart = start + heading.length + 2
-  const next = content.slice(bodyStart).search(/^## /m)
-  return [start + 1, next === -1 ? content.length : bodyStart + next]
-}
-
+// 拿掉「整行等於 heading」的那一段，到下一個 `## ` 標題之前；heading 要剛好出現 1 次
 function removeSection(file, content, heading) {
-  const range = sectionRange(content, heading)
-  if (!range) throw new Error(`${file}：錨點「${heading.slice(0, 40)}」找不到`)
-  return content.slice(0, range[0]) + content.slice(range[1])
+  const lines = content.split('\n')
+  const hits = lines.flatMap((line, i) => (line === heading ? [i] : []))
+  if (hits.length === 0) throw new Error(`${file}：錨點「${heading.slice(0, 40)}」找不到`)
+  if (hits.length > 1) throw new Error(`${file}：錨點「${heading.slice(0, 40)}」出現 ${hits.length} 次，應該剛好 1 次`)
+  const [start] = hits
+  const end = lines.findIndex((line, i) => i > start && line.startsWith('## '))
+  const before = start > 0 ? `${lines.slice(0, start).join('\n')}\n` : ''
+  const after = end === -1 ? '' : lines.slice(end).join('\n')
+  return before + after
 }
 
 export const anchors = { replaceOnce, replaceLine, removeSection }

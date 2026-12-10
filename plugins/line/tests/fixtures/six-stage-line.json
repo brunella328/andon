@@ -1,0 +1,6 @@
+{
+  "approver": "主理人",
+  "issueRepo": "sample-owner/six-lane",
+  "board": { "owner": "sample-owner", "number": 3, "field": "階段" },
+  "stages": ["點子", "素材", "開發", "發行", "調整", "收尾"]
+}

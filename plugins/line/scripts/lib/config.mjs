@@ -7,8 +7,7 @@ export const DEFAULT_CONFIG_PATH = 'docs/agents/line.json'
 
 const isText = (v) => typeof v === 'string' && v.trim() !== ''
 
-// 每個欄位一條規則：回傳不合格的說明清單（空的代表合格）
-// 後面的指令（check、new、spawn）在這裡加自己的欄位
+// 每個欄位一條規則：回傳不合格的說明清單（空的代表合格）；各指令用 NEEDS 列出自己要驗的欄位
 export const FIELD_RULES = {
   approver: (c) => (isText(c.approver) ? [] : ['approver（批准者稱呼，非空字串）']),
   issueRepo: (c) => (/^[^/\s]+\/[^/\s]+$/.test(c.issueRepo ?? '') ? [] : ['issueRepo（owner/name）']),
