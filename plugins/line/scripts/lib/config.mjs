@@ -1,0 +1,73 @@
+// 產線設定：一份 JSON，預設在產線 repo 根目錄的 docs/agents/line.json
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { run as defaultRun } from './gh.mjs'
+
+export const DEFAULT_CONFIG_PATH = 'docs/agents/line.json'
+
+const isText = (v) => typeof v === 'string' && v.trim() !== ''
+
+// 每個欄位一條規則：回傳不合格的說明清單（空的代表合格）
+// 後面的指令（check、new、spawn）在這裡加自己的欄位
+export const FIELD_RULES = {
+  approver: (c) => (isText(c.approver) ? [] : ['approver（批准者稱呼，非空字串）']),
+  issueRepo: (c) => (/^[^/\s]+\/[^/\s]+$/.test(c.issueRepo ?? '') ? [] : ['issueRepo（owner/name）']),
+  board: (c) => {
+    const b = c.board
+    if (!b || typeof b !== 'object') return ['board（owner、number、field）']
+    const problems = []
+    if (!isText(b.owner)) problems.push('board.owner（看板擁有者帳號）')
+    if (!Number.isInteger(b.number) || b.number <= 0) problems.push('board.number（看板編號，正整數）')
+    if (!isText(b.field)) problems.push('board.field（階段欄位名稱）')
+    return problems
+  },
+  stages: (c) => {
+    const s = c.stages
+    const ok = Array.isArray(s) && s.length >= 2 && s.every(isText) && new Set(s).size === s.length
+    return ok ? [] : ['stages（依序的階段名，至少兩個、不重複，最後一個是終點）']
+  },
+}
+
+export function validateConfig(config, need, file) {
+  const problems = need.flatMap((field) => {
+    const rule = FIELD_RULES[field]
+    if (!rule) throw new Error(`程式錯誤：沒有「${field}」這個設定欄位的規則`)
+    return rule(config)
+  })
+  if (problems.length) throw new Error(`產線設定 ${file} 缺少或不合格：${problems.join('、')}`)
+}
+
+// git 根目錄；worktree 裡 .git 是檔案，所以交給 git 自己找
+export function findRepoRoot(dir, run = defaultRun) {
+  return run('git', ['rev-parse', '--show-toplevel'], { cwd: dir }).trim()
+}
+
+export async function loadConfig({ configPath, cwd = process.cwd(), need = [], run = defaultRun } = {}) {
+  let file
+  if (configPath) {
+    file = path.resolve(cwd, configPath)
+  } else {
+    let root
+    try {
+      root = findRepoRoot(cwd, run)
+    } catch {
+      throw new Error(`找不到產線設定：${cwd} 不在 git repo 裡；請在產線 repo 裡執行，或用 --config <路徑> 指定設定檔`)
+    }
+    file = path.join(root, DEFAULT_CONFIG_PATH)
+  }
+  let text
+  try {
+    text = await readFile(file, 'utf8')
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    throw new Error(`找不到產線設定：${file} 不存在；先跑 /line:init 建立，或用 --config <路徑> 指定`)
+  }
+  let config
+  try {
+    config = JSON.parse(text)
+  } catch (error) {
+    throw new Error(`產線設定 ${file} 不是合法的 JSON：${error.message}`)
+  }
+  validateConfig(config, need, file)
+  return { config, path: file }
+}
