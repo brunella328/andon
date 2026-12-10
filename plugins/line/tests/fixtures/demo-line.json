@@ -1,0 +1,6 @@
+{
+  "approver": "產品負責人",
+  "issueRepo": "demo-owner/widgets",
+  "board": { "owner": "demo-owner", "number": 7, "field": "進度" },
+  "stages": ["構想", "設計", "開發", "發布"]
+}
