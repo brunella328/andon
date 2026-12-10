@@ -56,6 +56,15 @@ export const FIELD_RULES = {
     if (s.rewrites !== undefined && !isText(s.rewrites)) problems.push('spawn.rewrites（改寫規則模組的路徑，可以不設）')
     return problems
   },
+  newProduct: (c) => {
+    const n = c.newProduct
+    if (!n || typeof n !== 'object') return ['newProduct（titleTemplate、bodyTemplate、container）']
+    const problems = []
+    if (!isText(n.titleTemplate)) problems.push('newProduct.titleTemplate（產品 issue 的標題，{time} 換成本機時間）')
+    if (!isText(n.bodyTemplate)) problems.push('newProduct.bodyTemplate（內文範本檔，相對產線 repo 根目錄）')
+    if (n.container !== undefined && (!Number.isInteger(n.container) || n.container <= 0)) problems.push('newProduct.container（容器 issue 編號，可以不設）')
+    return problems
+  },
 }
 
 export function validateConfig(config, need, file) {
