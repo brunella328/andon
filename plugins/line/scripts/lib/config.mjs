@@ -26,6 +26,24 @@ export const FIELD_RULES = {
     const ok = Array.isArray(s) && s.length >= 2 && s.every(isText) && new Set(s).size === s.length
     return ok ? [] : ['stages（依序的階段名，至少兩個、不重複，最後一個是終點）']
   },
+  manuals: (c) => {
+    const m = c.manuals
+    if (!m || typeof m !== 'object') return ['manuals（dir、stages、itemKinds）']
+    const problems = []
+    if (!isText(m.dir)) problems.push('manuals.dir（手冊資料夾，相對產線 repo 根目錄）')
+    if (!m.stages || typeof m.stages !== 'object' || !Object.keys(m.stages).length || !Object.values(m.stages).every(isText)) {
+      problems.push('manuals.stages（階段名 → 手冊檔名）')
+    } else {
+      for (const stage of Object.keys(m.stages)) {
+        if (!(c.stages ?? []).includes(stage)) problems.push(`manuals.stages 的「${stage}」不在 stages 裡`)
+      }
+    }
+    if (!Array.isArray(m.itemKinds) || !m.itemKinds.length || !m.itemKinds.every(isText)) problems.push('manuals.itemKinds（項目種類的名稱清單）')
+    if (m.gateColumns !== undefined && (!Array.isArray(m.gateColumns) || !m.gateColumns.length || !m.gateColumns.every(isText))) {
+      problems.push('manuals.gateColumns（人工閘門表的欄名，可以不設）')
+    }
+    return problems
+  },
 }
 
 export function validateConfig(config, need, file) {
