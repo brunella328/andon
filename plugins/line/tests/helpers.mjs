@@ -15,7 +15,8 @@ export const noWait = async () => {}
 // 假的 GitHub：記住每張卡片的階段，記下每一次呼叫
 // onBoard：issue 編號 → 階段（null 代表在看板上但階段空白）
 // ignoreWrites：寫入階段的呼叫成功，但值沒有真的寫進去（測讀回不符）
-export function fakeGitHub(config, { onBoard = {}, ignoreWrites = false, options = config.stages } = {}) {
+// failOn：查詢字串含這個字的呼叫直接失敗（例：'updateProjectV2ItemFieldValue'）
+export function fakeGitHub(config, { onBoard = {}, ignoreWrites = false, options = config.stages, failOn } = {}) {
   const projectId = 'PROJECT_board'
   const optionIds = Object.fromEntries(options.map((name, i) => [name, `OPT_${i}`]))
   const items = { ...onBoard }
@@ -23,6 +24,7 @@ export function fakeGitHub(config, { onBoard = {}, ignoreWrites = false, options
   const optionName = (id) => Object.keys(optionIds).find((k) => optionIds[k] === id)
   async function gql(query, variables = {}) {
     calls.push({ query, variables })
+    if (failOn && query.includes(failOn)) throw new Error(`假的 ${failOn} 失敗`)
     if (query.includes('projectV2(number:')) {
       if (variables.owner !== config.board.owner || variables.number !== config.board.number) return { user: null }
       return {
@@ -58,6 +60,11 @@ export function fakeGitHub(config, { onBoard = {}, ignoreWrites = false, options
       const n = Number(variables.item.replace('ITEM_', ''))
       if (!ignoreWrites) items[n] = optionName(variables.option)
       return { updateProjectV2ItemFieldValue: { projectV2Item: { id: variables.item } } }
+    }
+    if (query.includes('deleteProjectV2Item')) {
+      const n = Number(variables.item.replace('ITEM_', ''))
+      delete items[n]
+      return { deleteProjectV2Item: { deletedItemId: variables.item } }
     }
     throw new Error(`unexpected query: ${query}`)
   }

@@ -85,6 +85,24 @@ claude plugin install sdlc@andon --scope user
 
 Model-invoked（AI 視情境自己載入）：`tdd`、`domain-modeling`、`codebase-design`、`grilling`。
 
+## line：產線框架
+
+第二個 plugin `line`（在 [plugins/line](plugins/line/README.md)）：把「一款產品從點子走到上線」做成固定的產線。
+一款產品一張卡，看板欄位是產品階段，每個階段照一份手冊做，只在手冊列的人工閘門停下來問批准者。
+設定檔驅動，不綁任何產品。
+
+```bash
+claude plugin install line@andon --scope user
+```
+
+| 指令 | 做什麼 |
+|------|--------|
+| `/line:init` | 訪談設定＋探測看板＋寫出 `docs/agents/line.json`＋實測一次看板讀寫（只有人能觸發） |
+| `/line:new` | 開一款新產品：建產品 issue、掛容器、放進第一個階段（只有人能觸發） |
+| `/line:stage` | 移卡：`add`／`move`（只往下一欄）／`show` |
+| `/line:check` | 檢查手冊結構：階段清單、人工閘門、檢查清單 |
+| `/line:spawn` | 從模板產生產品 repo 的初始內容（只產生檔案，不建 GitHub repo） |
+
 ## 這套流程賭什麼
 
 1. **批准者不逐行讀 AI 的程式碼**——他讀報告、跑 app、看數字。

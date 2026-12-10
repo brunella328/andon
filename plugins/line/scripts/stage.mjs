@@ -54,11 +54,11 @@ const ITEM_QUERY = `query($owner: String!, $repo: String!, $number: Int!, $field
   }
 }`
 
-const ADD_MUTATION = `mutation($project: ID!, $content: ID!) {
+export const ADD_MUTATION = `mutation($project: ID!, $content: ID!) {
   addProjectV2ItemById(input: { projectId: $project, contentId: $content }) { item { id } }
 }`
 
-const SET_MUTATION = `mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+export const SET_MUTATION = `mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
   updateProjectV2ItemFieldValue(input: {
     projectId: $project, itemId: $item, fieldId: $field, value: { singleSelectOptionId: $option }
   }) { projectV2Item { id } }
@@ -165,21 +165,24 @@ const USAGE = `用法：
   stage show <issue 編號>          讀回目前的階段
   任何位置可以加 --config <路徑>（預設：產線 repo 根目錄的 docs/agents/line.json）`
 
-async function main() {
-  const args = parseArgs(process.argv.slice(2))
+export async function runCli(argv, { cwd = process.cwd(), run, gql = ghGraphql, wait, log = console.log, error = console.error } = {}) {
+  const args = parseArgs(argv)
   if (!args) {
-    console.error(USAGE)
-    process.exit(1)
+    error(USAGE)
+    return 1
   }
   try {
-    const { config } = await loadConfig({ configPath: args.configPath, need: NEEDS })
+    const { config } = await loadConfig({ configPath: args.configPath, cwd, need: NEEDS, ...(run && { run }) })
     const ops = { add, move, show }
-    const result = await ops[args.command]({ gql: ghGraphql, config, issue: args.issue, stage: args.stage })
-    console.log(`#${args.issue}：${result}`)
-  } catch (error) {
-    console.error(`❌ ${error.message}`)
-    process.exit(1)
+    const result = await ops[args.command]({ gql, config, issue: args.issue, stage: args.stage, ...(wait && { wait }) })
+    log(`#${args.issue}：${result}`)
+    return 0
+  } catch (e) {
+    error(`❌ ${e.message}`)
+    return 1
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  runCli(process.argv.slice(2)).then((code) => process.exit(code))
+}

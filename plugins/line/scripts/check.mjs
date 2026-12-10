@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { findRepoRoot, loadConfig } from './lib/config.mjs'
+import { run as defaultRun } from './lib/gh.mjs'
 
 export const NEEDS = ['stages', 'manuals']
 export const SECTIONS = ['階段清單', '人工閘門', '檢查清單']
@@ -152,30 +153,33 @@ function parseArgs(argv) {
   return null
 }
 
-async function main() {
-  const args = parseArgs(process.argv.slice(2))
+const USAGE = '用法：check [--config <路徑>]（預設：產線 repo 根目錄的 docs/agents/line.json）'
+
+export async function runCli(argv, { cwd = process.cwd(), run = defaultRun, log = console.log, error = console.error } = {}) {
+  const args = parseArgs(argv)
   if (!args) {
-    console.error('用法：check [--config <路徑>]（預設：產線 repo 根目錄的 docs/agents/line.json）')
-    process.exit(1)
+    error(USAGE)
+    return 1
   }
   try {
-    const { config, path: configFile } = await loadConfig({ configPath: args.configPath, need: NEEDS })
-    const root = findRepoRoot(path.dirname(configFile))
-    const results = await checkLine({ config, root })
+    const { config, path: configFile } = await loadConfig({ configPath: args.configPath, cwd, need: NEEDS, run })
+    const root = findRepoRoot(path.dirname(configFile), run)
     let failed = false
-    for (const { stage, file, problems } of results) {
+    for (const { stage, file, problems } of await checkLine({ config, root })) {
       if (!problems.length) {
-        console.log(`✅ ${stage}：${file}`)
+        log(`✅ ${stage}：${file}`)
         continue
       }
       failed = true
-      for (const p of problems) console.error(`❌ ${stage}：${p.file}：${p.section}：${p.message}`)
+      for (const p of problems) error(`❌ ${stage}：${p.file}：${p.section}：${p.message}`)
     }
-    if (failed) process.exit(1)
-  } catch (error) {
-    console.error(`❌ ${error.message}`)
-    process.exit(1)
+    return failed ? 1 : 0
+  } catch (e) {
+    error(`❌ ${e.message}`)
+    return 1
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  runCli(process.argv.slice(2)).then((code) => process.exit(code))
+}
