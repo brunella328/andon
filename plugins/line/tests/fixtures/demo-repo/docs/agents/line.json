@@ -29,5 +29,17 @@
     "titleTemplate": "網頁小工具：新產品（{time}）",
     "bodyTemplate": "docs/templates/product.md",
     "container": 1
+  },
+  "spawn": {
+    "exclude": [
+      "docs/agents/line.json",
+      "docs/manuals/",
+      "docs/templates/"
+    ],
+    "spec": {
+      "file": "SPEC.md",
+      "approvalPrefix": "**簽核**：",
+      "placeholder": "範例（新產品請填：名字／日期）"
+    }
   }
 }
