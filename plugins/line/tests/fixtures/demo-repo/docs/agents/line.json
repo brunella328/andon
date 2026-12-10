@@ -1,11 +1,33 @@
 {
   "approver": "產品負責人",
   "issueRepo": "demo-owner/widgets",
-  "board": { "owner": "demo-owner", "number": 7, "field": "進度" },
-  "stages": ["構想", "設計", "開發", "發布"],
+  "board": {
+    "owner": "demo-owner",
+    "number": 7,
+    "field": "進度"
+  },
+  "stages": [
+    "構想",
+    "設計",
+    "開發",
+    "發布"
+  ],
   "manuals": {
     "dir": "docs/manuals",
-    "stages": { "構想": "idea.md", "設計": "design.md", "開發": "build.md" },
-    "itemKinds": ["純文件", "改工具", "產品程式"]
+    "stages": {
+      "構想": "idea.md",
+      "設計": "design.md",
+      "開發": "build.md"
+    },
+    "itemKinds": [
+      "純文件",
+      "改工具",
+      "產品程式"
+    ]
+  },
+  "newProduct": {
+    "titleTemplate": "網頁小工具：新產品（{time}）",
+    "bodyTemplate": "docs/templates/product.md",
+    "container": 1
   }
 }
