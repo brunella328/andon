@@ -203,6 +203,17 @@ describe('錨點工具', () => {
     assert.throws(() => removeSection('c.md', '# T\n', '## A'), /c\.md：錨點「## A」找不到/)
   })
 
+  it('removeSection：標題出現 2 次以上就報錯（錨點要剛好 1 次）', () => {
+    const twice = '# T\n\n## A\n\na\n\n## A\n\nb\n\n## B\n\nc\n'
+    assert.throws(() => removeSection('c.md', twice, '## A'), /c\.md：錨點「## A」出現 2 次，應該剛好 1 次/)
+    // 只是開頭相同的標題不算同一個錨點
+    assert.equal(removeSection('c.md', '## AB\n\nx\n\n## A\n\na\n', '## A'), '## AB\n\nx\n\n')
+  })
+
+  it('removeSection：標題在第 1 行也找得到', () => {
+    assert.equal(removeSection('c.md', '## A\n\na\n\n## B\n\nb\n', '## A'), '## B\n\nb\n')
+  })
+
   it('錯誤訊息只帶錨點的前 40 個字', () => {
     const long = '很'.repeat(60)
     assert.throws(() => replaceOnce('d.md', 'x', long, 'y'), (error) => {

@@ -1,6 +1,6 @@
 {
   "name": "line",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "產線框架：一款產品一張卡，看板欄位是產品階段，每個階段照手冊的清單做、只在人工閘門停下來問批准者。設定檔驅動，不綁特定產品。",
   "author": {
     "name": "Burton (Jack)"
